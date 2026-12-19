@@ -68,7 +68,14 @@ orders \verb{1..max_lag}; for Bayes-factor decisions the first order with
 at one of the orders", the average over the orders). In panels \code{"auto"}
 chooses the order of every link by the BIC of its pooled regression.
 \code{NULL} is \code{"auto"}, except in the time-series analysis of a \code{target}
-with a method of the Granger family, where it is \code{"first"}.}
+with a method of the Granger family, where it is \code{"first"}.
+The regression methods (the Granger family and \code{"rf_granger"}) use at
+most \verb{floor((n - 2 - d) / (2 + 2 K))} lags for \code{K} series of \code{n} time
+points (\code{d = d_max} for \code{"toda_yamamoto"}, otherwise 0), so that the
+unrestricted regression keeps residual degrees of freedom; a larger
+requested order is reduced with a warning, except in the Bayesian
+regression with the Minnesota prior, whose posterior is proper at any
+order.}
 
 \item{max_lag}{largest lag order considered when \code{lag} is not a number.}
 
@@ -172,10 +179,9 @@ by conditional shifts of the cause, see below), \code{"cmi_lag"} (Zlatniczki et 
 cause's own past and adds a contemporaneous test whose significance,
 without lagged links, indicates dependence within the sampling interval:
 a common shock or an instantaneous relation; class \code{common_cause}), \code{"te"} (binned
-transfer entropy, circular-shift surrogates), \code{"pid"} (MAR-PID: unique
-\itemize{
-\item synergistic information of the cause's past).
-}
+transfer entropy, surrogate test by conditional shifts of the cause;
+circular shifts as an option), \code{"pid"} (MAR-PID: the unique and the
+synergistic information of the cause's past).
 \item State-space and dynamical-systems methods: \code{"ccm"} (convergent cross
 mapping), \code{"dc"} (Bayesian dimensional causality), \code{"ccdh"}
 (complexity-based causal discovery), \code{"hirata"} (recurrence plots),
@@ -268,6 +274,23 @@ systems for which the method is made, a directed test uses local
 permutations (a message says so; \verb{$extra$reference} records the
 reference of every test). A directed test whose statistic is not
 positive (no reduction of the conditional variance) has p value 1.
+\code{estimator}: the conditional variance of the order and the directed
+tests, \code{"knn"} (default; adaptive windows of \code{k} nearest neighbours) or
+\code{"gaussian"} (the variance of the conditional normal distribution, from
+least-squares regressions; see \code{\link[=df_variance]{df_variance()}}). The windows of the
+neighbours cannot resolve conditional variances below the spread of the
+present value over a neighbourhood, which in linear and nearly
+deterministic systems hides the higher orders; the Gaussian estimator
+resolves them, and it is the estimator for such systems. \code{search}: how
+the orders are found, \code{"greedy"} (the condition with the largest
+reduction first, until no condition reduces the variance) or
+\code{"minimal"} (the smallest number of conditions after which no further
+one reduces it, the order of Table 1 of the paper: every split of the
+conditions among the two series is examined); \code{"auto"} (default) is
+\code{"minimal"} with the Gaussian estimator and \code{"greedy"} with the windows:
+with them the minimal search is slower (by about half on the rotation
+system), and the resolution of the windows, not the search, limits the
+orders.
 \item \code{"markov"}: \code{memory} (\code{"auto"} from the PACF), \code{iid_injection}
 (\code{"allowed"} or \code{"forbidden"} in the decision table), \code{k_nn}, \code{n_bins},
 \code{n_markov}, \code{k}, \code{k_perm}. Lags are fixed to 1.
@@ -293,8 +316,7 @@ divided by the number of restrictions and referred to the F
 distribution; \code{"HAC"} adds the autocovariances of the scores with
 Bartlett weights up to lag \code{floor(4 (n / 100)^(2/9))} (Newey and West
 1987), for regressions whose errors are not martingale differences, as
-those of a linear regression on a nonlinear process (it rejects a true
-null hypothesis somewhat too often in short series). The regressions
+those of a linear regression on a nonlinear process. The regressions
 are tested for heteroskedasticity
 (White's test in the form of Koenker 1981; \verb{$extra$het_p}), and a
 warning names these options when the test rejects at the 0.1\% level:

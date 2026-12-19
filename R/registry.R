@@ -73,7 +73,7 @@
   te             = list(label = "Transfer entropy, binned (Schreiber, 2000) with surrogate test",
                         short = "transfer entropy (Schreiber 2000)", stat = "TE.bits", family = "surrogate", conditional = FALSE,
                         type = "nonlinear", pooled = TRUE, min_n = 50L,
-                        desc = "binned transfer entropy with circular-shift surrogates",
+                        desc = "binned transfer entropy with conditional-shift surrogates (circular shifts as an option)",
                         ref = "Schreiber (2000)", tuning = c("bins", "history")),
   ccm            = list(label = "Convergent cross mapping (Sugihara et al., 2012)",
                         short = "convergent cross mapping (Sugihara et al. 2012)", stat = "rho", family = "surrogate",
@@ -128,7 +128,7 @@
   toda_yamamoto  = list(d_max = 1L, vcov = "classical"),
   diks_panchenko = list(eps = NULL, C = 8, filter = "none", reference = "conditional"),
   te             = list(reference = "conditional"),
-  df             = list(reference = "conditional"),
+  df             = list(reference = "conditional", estimator = "knn", search = "auto"),
   pid            = list(reference = "conditional"),
   rf_granger     = list(num_trees = 200L, mtry = "all", min_node_size = "auto", folds = 5L, shadow = TRUE,
                         importance = TRUE)

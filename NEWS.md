@@ -1,3 +1,93 @@
+# Rcausality 0.0.13
+
+Two corrections of the Bayesian variants and a second estimator for the
+degrees-of-freedom method. The results of the default settings do not
+change, except that the Bayesian decisions of `"df"` can declare fewer
+links.
+
+* **`lag = "first"` with the Minnesota prior.** `rcausality(...,
+  bayes = TRUE, prior = "minnesota", lag = "first")` (and
+  `method = "bayes_granger"` with this prior) stopped with an error
+  (`invalid 'nrow' value`): the rule was read as a number of lags. The
+  Minnesota prior now uses the order that the scan of the rule selects, as
+  the other priors do. A numeric `lag` is used as it is, also where the F
+  test has to shorten it.
+* **The side condition of `"df"` in its Bayesian decision.** The directed
+  test of the degrees-of-freedom method gives a p value of one to a
+  statistic that is not positive: a conditional variance that does not fall
+  when the past of the cause is added is no evidence of a link. The
+  Bayesian decision (`bayes = TRUE`) compared the same statistic with its
+  replicates and could declare a link when the replicates lay further below
+  it, which happens in strongly persistent series. The decision now keeps
+  the condition, as that of `"rf_granger"` keeps a positive gain; the Bayes
+  factor itself is reported as before. In the simulations of the
+  accompanying paper (two independent autoregressions with coefficient 0.9,
+  300 time points), 38 of the 42 Bayes factors above three of the directed
+  test belonged to such statistics.
+* **The Gaussian conditional variance for `"df"`.** With
+  `method_args = list(estimator = "gaussian")` (and
+  `df_variance(..., estimator = "gaussian")`) the method measures the
+  conditional variance by least-squares regressions on the constrained past
+  values: the variance of the conditional normal distribution, with which
+  the paper of the method computes its linear example (Telcs, Kurbucz and
+  Jakovac, 2025, Sections 6.2-6.4). The default estimator, the pooled
+  variance in windows of nearest neighbours, cannot resolve conditional
+  variances below the spread of the present value over a neighbourhood. On
+  the rotation system of that paper (`sim_df_rotation()`: two oscillators
+  with a hidden common driver, one component of each observed, 1500 time
+  points) the default reported the common driver for 5 of 20 nearly
+  deterministic and 3 of 20 stochastic pairs, the Gaussian estimator for 20
+  and 15 of the same pairs. The Gaussian estimator is meant for linear or
+  nearly linear systems.
+* **The minimal order search for `"df"`.** With
+  `method_args = list(search = "minimal")` the order of a process is the
+  smallest number of conditions on the two pasts after which no further
+  condition reduces the conditional variance (Table 1 of the paper); every
+  split of the conditions between the series is examined. The greedy search
+  of the earlier versions takes the condition with the largest reduction
+  first and can need more conditions in all, where the past of the other
+  series carries a hidden driver (on the nearly deterministic rotation
+  pairs: 17 of 20 common drivers with the Gaussian estimator and the greedy
+  search). The default, `"auto"`, is the minimal search with the Gaussian
+  estimator and the greedy search, as before, with the windows of the
+  neighbours.
+* **The warning of `"dfe"` for continuous series** no longer says that
+  unrelated series of this kind are usually classified as a common cause:
+  the class depends on their persistence (of 100 pairs of independent
+  first-order autoregressions of 300 time points, 90 were classified as
+  `common_cause` with the coefficient 0.5 and 2 with the coefficient 0.9).
+* **Documentation.** The documentation of `lag` states the largest order of
+  the regression methods: `floor((n - 2 - d) / (2 + 2 K))` lags for `K`
+  series of `n` time points (`d = d_max` for `"toda_yamamoto"`, otherwise
+  0). A larger requested order is reduced with a warning, as before, except
+  in the Bayesian regression with the Minnesota prior. The README lists the
+  side conditions that the Bayesian surrogate decisions keep. The
+  description of `"te"` in `causal_methods()` and on the help page of
+  `rcausality()` names its default reference, the conditional shifts (it
+  said circular shifts), and the entry of `"pid"` on that page is one item
+  again. The same page no longer says that the test with `vcov = "HAC"`
+  rejects true null hypotheses somewhat too often in short series: with the
+  own lags of the effect in the regression, its rejection rates in the
+  simulations of the accompanying paper were close to the level from 100
+  time points on, as those of the F test (both exceed it for strongly
+  persistent series).
+* **The warning for a cause that the conditioning past determines** no
+  longer advises a shorter history for `"cmi"`, `"cmi_lag"`, `"te"` and
+  `"pid"`: their surrogates condition on the own lags of the effect, which
+  determine the driver of a noise-free map as well, so that a shorter
+  history of the statistic does not make the test informative. For
+  `"rf_granger"` the warning names `lag = 1`, with which the forest
+  conditions on one past value. No result changes.
+* **Undefined behaviour in the compiled code.** With no conditions on the
+  past (the first step of `df_variance()` and of `"df"`), the max-norm
+  distance of the C++ kernels took the address of the first element of an
+  empty vector, which the undefined-behaviour sanitizer reports (CRAN's
+  checks with ASAN and UBSAN on macOS). The distance of an empty set of
+  conditions is now zero without touching the vector, and the rows are
+  reached through the vector's data pointer; the Euclidean neighbour
+  distances of `dimensional_causality()` get the same guard. No result
+  changes.
+
 # Rcausality 0.0.12
 
 Several results of the default settings change in this version; the first

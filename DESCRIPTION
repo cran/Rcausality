@@ -1,7 +1,7 @@
 Package: Rcausality
 Type: Package
 Title: Causality Analysis for Time Series and Panel Data
-Version: 0.0.12
+Version: 0.0.13
 Authors@R: c(
     person("Zsolt T.", "Kosztyán", email = "kosztyan.zsolt@gtk.uni-pannon.hu",
            role = c("aut", "cre", "cph")))
@@ -67,8 +67,8 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 RoxygenNote: 7.3.3
 NeedsCompilation: yes
-Packaged: 2026-11-21 12:01:27 UTC; kzst
+Packaged: 2026-12-18 19:19:44 UTC; kzst
 Author: Zsolt T. Kosztyán [aut, cre, cph]
 Maintainer: Zsolt T. Kosztyán <kosztyan.zsolt@gtk.uni-pannon.hu>
 Repository: CRAN
-Date/Publication: 2026-12-18 13:30:07 UTC
+Date/Publication: 2026-12-19 13:00:08 UTC
